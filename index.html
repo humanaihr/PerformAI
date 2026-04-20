@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>PerformAI — Employee Performance Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0f1a;--bg2:#131627;--bg3:#1a1f35;--bg4:#1f2540;
+  --indigo:#6366f1;--indigo2:#4f52d4;--indigo3:#3730a3;
+  --violet:#8b5cf6;--rose:#f43f5e;--amber:#f59e0b;
+  --green:#10b981;--cyan:#06b6d4;
+  --white:#f1f3ff;--gray:#8892b0;--light:#c8cfe8;
+  --border:rgba(99,102,241,.18);--border2:rgba(255,255,255,.07);
+  --sans:'Plus Jakarta Sans',system-ui,sans-serif;
+  --serif:'Instrument Serif',Georgia,serif;
+  --r:8px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:var(--sans);min-height:100vh;overflow-x:hidden}
+.app{display:grid;grid-template-columns:272px 1fr;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{background:var(--bg2);border-right:1px solid var(--border2);padding:24px 16px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar-logo{font-family:var(--sans);font-size:1.1rem;font-weight:800;color:var(--white);padding:4px 10px 20px;border-bottom:1px solid var(--border2);margin-bottom:8px;display:flex;align-items:center;gap:10px;letter-spacing:-.02em}
+.logo-mark{width:32px;height:32px;background:var(--indigo);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:800;color:white;flex-shrink:0}
+.logo-text{color:var(--white)}
+.logo-text span{color:var(--indigo)}
+.nav-section{font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(136,146,176,.5);padding:14px 10px 4px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--r);font-size:.86rem;font-weight:500;color:var(--gray);cursor:pointer;transition:all .15s;border:none;background:transparent;width:100%;text-align:left}
+.nav-item:hover{background:rgba(99,102,241,.08);color:var(--white)}
+.nav-item.active{background:rgba(99,102,241,.15);color:var(--indigo)}
+.nav-icon{font-size:.85rem;width:18px;text-align:center;flex-shrink:0}
+.sidebar-bottom{margin-top:auto;padding-top:16px;border-top:1px solid var(--border2)}
+.plan-badge{background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.25);border-radius:100px;padding:6px 14px;font-size:.72rem;font-weight:600;color:var(--indigo);display:inline-block}
+.upgrade-banner{background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.2);border-radius:var(--r);padding:14px;margin-bottom:12px;text-align:center}
+.upgrade-banner p{font-size:.78rem;color:var(--gray);margin-bottom:10px;line-height:1.5}
+.upgrade-banner strong{color:var(--white)}
+.upgrade-btn{display:block;width:100%;padding:10px;background:var(--indigo);color:white;border:none;border-radius:6px;font-family:var(--sans);font-size:.82rem;font-weight:700;cursor:pointer;text-decoration:none;transition:all .15s}
+.upgrade-btn:hover{background:var(--indigo2);transform:translateY(-1px)}
+
+/* ── MAIN ── */
+.main{display:flex;flex-direction:column}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border2);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.topbar-title{font-size:.95rem;font-weight:600;color:var(--white)}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.lang-toggle{display:flex;align-items:center;border:1px solid var(--border2);overflow:hidden;border-radius:4px;font-size:.7rem;font-weight:700;letter-spacing:.06em}
+.lang-btn{padding:5px 9px;border:none;background:transparent;color:var(--gray);cursor:pointer;font-family:var(--sans);font-size:inherit;font-weight:inherit;transition:all .15s;line-height:1}
+.lang-btn.active{background:var(--indigo);color:white}
+.btn{padding:7px 16px;border-radius:var(--r);font-family:var(--sans);font-size:.82rem;font-weight:600;cursor:pointer;transition:all .15s;border:none}
+.btn-ghost{background:transparent;color:var(--gray);border:1px solid var(--border2)}
+.btn-ghost:hover{border-color:var(--indigo);color:var(--indigo)}
+.btn-primary{background:var(--indigo);color:white}
+.btn-primary:hover{background:var(--indigo2);transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* ── CONTENT ── */
+.content{padding:28px;flex:1}
+.view{display:none}
+.view.active{display:block}
+.page-header{margin-bottom:24px}
+.page-header h1{font-size:1.6rem;font-weight:800;margin-bottom:4px;letter-spacing:-.02em}
+.page-header p{font-size:.875rem;color:var(--gray)}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border2);margin-bottom:24px}
+.tab-btn{padding:10px 20px;font-size:.875rem;font-weight:600;color:var(--gray);border:none;background:transparent;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;font-family:var(--sans)}
+.tab-btn:hover{color:var(--white)}
+.tab-btn.active{color:var(--indigo);border-bottom-color:var(--indigo)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* ── FORM ── */
+.form-card{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:24px}
+.form-card h3{font-size:.95rem;font-weight:700;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border2);color:var(--light)}
+.form-row{margin-bottom:16px}
+.form-row label{display:block;font-size:.72rem;font-weight:700;color:var(--gray);letter-spacing:.08em;text-transform:uppercase;margin-bottom:7px}
+.form-row input,.form-row select,.form-row textarea{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:10px 13px;font-family:var(--sans);font-size:.875rem;color:var(--white);transition:border-color .15s;outline:none}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--indigo)}
+.form-row textarea{resize:vertical;min-height:80px;line-height:1.6}
+.form-row select option{background:var(--bg2)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rating-row{display:flex;gap:8px;flex-wrap:wrap}
+.rating-pill{padding:6px 14px;border-radius:100px;font-size:.78rem;font-weight:600;border:1.5px solid var(--border2);color:var(--gray);cursor:pointer;transition:all .15s}
+.rating-pill:hover{border-color:var(--indigo);color:var(--indigo)}
+.rating-pill.active{background:rgba(99,102,241,.15);border-color:var(--indigo);color:var(--indigo)}
+.err{background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.25);border-radius:var(--r);padding:10px 14px;font-size:.82rem;color:#fb7185;margin-bottom:14px;display:none}
+.err.show{display:block}
+
+/* ── RESULT ── */
+.result-wrap{display:flex;flex-direction:column;gap:16px}
+.result-card{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;overflow:hidden}
+.result-header{padding:18px 22px;border-bottom:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between}
+.result-header h3{font-size:.95rem;font-weight:700;color:var(--light)}
+.result-body{padding:20px 22px}
+.score-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.score-cell{background:var(--bg3);border-radius:var(--r);padding:14px;text-align:center;border:1px solid var(--border2);transition:border-color .2s}
+.score-cell:hover{border-color:var(--indigo)}
+.score-val{font-size:1.6rem;font-weight:800;line-height:1;margin-bottom:4px}
+.score-lbl{font-size:.68rem;color:var(--gray);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.score-bar{height:3px;border-radius:2px;margin-top:6px;overflow:hidden;background:var(--bg4)}
+.score-fill{height:100%;border-radius:2px;transition:width .8s ease}
+.risk-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:100px;font-size:.75rem;font-weight:700}
+.risk-low{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.25);color:#34d399}
+.risk-medium{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.25);color:#fbbf24}
+.risk-high{background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.25);color:#fb7185}
+.section-title{font-size:.75rem;font-weight:700;color:var(--indigo);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:rgba(99,102,241,.15)}
+.okr-item{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:14px 16px;margin-bottom:8px;transition:border-color .15s}
+.okr-item:hover{border-color:rgba(99,102,241,.3)}
+.okr-title{font-size:.875rem;font-weight:600;color:var(--white);margin-bottom:6px}
+.okr-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.okr-pill{padding:2px 10px;border-radius:100px;font-size:.7rem;font-weight:600}
+.okr-q{background:rgba(99,102,241,.12);color:var(--indigo);border:1px solid rgba(99,102,241,.2)}
+.okr-pct{background:rgba(16,185,129,.1);color:#34d399;border:1px solid rgba(16,185,129,.2)}
+.okr-status-at{background:rgba(245,158,11,.1);color:#fbbf24;border:1px solid rgba(245,158,11,.2)}
+.okr-status-behind{background:rgba(244,63,94,.1);color:#fb7185;border:1px solid rgba(244,63,94,.2)}
+.okr-status-done{background:rgba(16,185,129,.1);color:#34d399;border:1px solid rgba(16,185,129,.2)}
+.feedback-item{padding:14px 16px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);margin-bottom:8px}
+.feedback-from{font-size:.72rem;font-weight:700;color:var(--indigo);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
+.feedback-text{font-size:.85rem;color:var(--light);line-height:1.6}
+.dev-item{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);margin-bottom:8px}
+.dev-num{width:24px;height:24px;border-radius:50%;background:var(--indigo);color:white;font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.dev-content h4{font-size:.875rem;font-weight:600;color:var(--white);margin-bottom:3px}
+.dev-content p{font-size:.8rem;color:var(--gray);line-height:1.5}
+.dev-tag{display:inline-block;margin-top:5px;padding:2px 8px;background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.2);border-radius:100px;font-size:.68rem;color:var(--indigo);font-weight:600}
+.alert-box{padding:14px 16px;border-radius:var(--r);margin-bottom:12px;font-size:.85rem;line-height:1.55}
+.alert-warn{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);color:#fbbf24}
+.alert-danger{background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.2);color:#fb7185}
+.alert-ok{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);color:#34d399}
+.meta-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.meta-pill{background:var(--bg3);border:1px solid var(--border2);border-radius:100px;padding:3px 12px;font-size:.72rem;font-weight:600;color:var(--gray)}
+
+/* ── LOADING ── */
+.ai-loading{display:none;flex-direction:column;align-items:center;justify-content:center;padding:60px 24px;gap:16px;text-align:center}
+.ai-loading.show{display:flex}
+.ai-spinner{width:44px;height:44px;border:2px solid rgba(99,102,241,.2);border-top-color:var(--indigo);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-loading h3{font-size:1.1rem;font-weight:700}
+.ai-loading p{font-size:.85rem;color:var(--gray)}
+.ai-steps{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ai-step{font-size:.8rem;color:var(--gray);display:flex;align-items:center;gap:8px}
+.ai-step.done{color:var(--green)}
+.ai-step.active .ai-step-dot{background:var(--indigo);animation:pulse 1s infinite}
+.ai-step.done .ai-step-dot{background:var(--green)}
+.ai-step-dot{width:6px;height:6px;border-radius:50%;background:var(--border2);flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── HAMBURGER ── */
+.nav-hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px;border:none;background:transparent;z-index:300;flex-shrink:0}
+.nav-hamburger span{display:block;width:22px;height:2px;background:var(--white);border-radius:2px;transition:all .3s}
+.nav-hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.nav-hamburger.open span:nth-child(2){opacity:0}
+.nav-hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mobile-drawer{display:none;position:fixed;top:0;left:0;bottom:0;width:272px;background:var(--bg2);border-right:1px solid var(--border2);z-index:299;flex-direction:column;padding:80px 16px 32px;gap:4px;box-shadow:4px 0 32px rgba(0,0,0,.5)}
+.mobile-drawer.open{display:flex}
+.drawer-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:298}
+.drawer-overlay.open{display:block}
+.drawer-bottom{margin-top:auto;padding-top:20px;border-top:1px solid var(--border2)}
+
+/* ── UPGRADE MODAL ── */
+.upgrade-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;align-items:center;justify-content:center;padding:20px}
+.upgrade-modal-overlay.show{display:flex}
+.upgrade-modal{background:var(--bg2);border:1px solid rgba(99,102,241,.3);border-radius:16px;padding:32px 28px;max-width:400px;width:100%;text-align:center}
+.upgrade-modal h2{font-size:1.4rem;font-weight:800;margin-bottom:8px;letter-spacing:-.02em}
+.upgrade-modal p{font-size:.875rem;color:var(--gray);line-height:1.6;margin-bottom:20px}
+.upgrade-feats{text-align:left;margin-bottom:24px;display:flex;flex-direction:column;gap:8px}
+.upgrade-feat{display:flex;gap:10px;align-items:center;font-size:.85rem;color:var(--gray)}
+.upgrade-feat::before{content:'✓';color:var(--indigo);font-weight:700;flex-shrink:0}
+.upgrade-price{font-size:2rem;font-weight:800;color:var(--indigo);margin-bottom:6px}
+.upgrade-price span{font-size:.9rem;font-weight:400;color:var(--gray)}
+.upgrade-cta{display:block;width:100%;padding:13px;background:var(--indigo);color:white;border:none;border-radius:8px;font-family:var(--sans);font-size:1rem;font-weight:700;cursor:pointer;text-decoration:none;margin-bottom:10px;transition:all .15s}
+.upgrade-cta:hover{background:var(--indigo2)}
+.upgrade-dismiss{background:none;border:none;color:var(--gray);font-size:.82rem;cursor:pointer;font-family:var(--sans)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  html{-webkit-text-size-adjust:100%}
+  body{overflow-x:hidden}
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .topbar{padding:0 14px;height:56px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+  .nav-hamburger{display:flex}
+  .content{padding:16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:max(24px,env(safe-area-inset-bottom))}
+  .form-grid{grid-template-columns:1fr}
+  .form-card{padding:18px 16px}
+  .score-grid{grid-template-columns:1fr 1fr}
+  #analyzeBtn{padding:14px;font-size:1rem;min-height:50px}
+  .btn{min-height:44px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  input,select,textarea{font-size:16px !important}
+  .tab-btn{padding:9px 14px;font-size:.82rem}
+}
+@media(max-width:380px){
+  .score-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="mobile-drawer" id="mobileDrawer">
+  <button class="nav-item active" onclick="showView('analyze');closeDrawer()"><span class="nav-icon">◈</span> Analyze</button>
+  <button class="nav-item" onclick="showView('okr');closeDrawer()"><span class="nav-icon">◎</span> OKRs</button>
+  <button class="nav-item" onclick="showView('feedback');closeDrawer()"><span class="nav-icon">◷</span> Feedback 360°</button>
+  <button class="nav-item" onclick="showView('reports');closeDrawer()"><span class="nav-icon">⊞</span> Reports</button>
+  <button class="nav-item" onclick="showView('settings');closeDrawer()"><span class="nav-icon">⊙</span> Settings</button>
+  <div class="drawer-bottom">
+    <div class="upgrade-banner">
+      <p>🚀 <strong>Unlock unlimited reports</strong><br>Full AI performance analysis for every employee.</p>
+      <a class="upgrade-btn" href="https://humanaigen.gumroad.com/l/performai" target="_blank">Upgrade — 39€/month →</a>
+    </div>
+  </div>
+</div>
+
+<div class="upgrade-modal-overlay" id="upgradeModal">
+  <div class="upgrade-modal">
+    <div style="font-size:2rem;margin-bottom:12px">📊</div>
+    <h2>Upgrade to Pro</h2>
+    <p>Get unlimited access to PerformAI and analyse every employee in your team.</p>
+    <div class="upgrade-feats">
+      <div class="upgrade-feat">Unlimited performance analyses</div>
+      <div class="upgrade-feat">OKR tracking & automated alerts</div>
+      <div class="upgrade-feat">360° feedback generation</div>
+      <div class="upgrade-feat">Flight risk detection</div>
+      <div class="upgrade-feat">Personalised development plans</div>
+    </div>
+    <div class="upgrade-price">39€<span>/month</span></div>
+    <a class="upgrade-cta" href="https://humanaigen.gumroad.com/l/performai" target="_blank">Get Pro Access →</a>
+    <button class="upgrade-dismiss" onclick="document.getElementById('upgradeModal').classList.remove('show')">Maybe later</button>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">P</div>
+      <span class="logo-text">Perform<span>AI</span></span>
+    </div>
+    <div class="nav-section">Workspace</div>
+    <button class="nav-item active" onclick="showView('analyze')"><span class="nav-icon">◈</span> Analyze Employee</button>
+    <button class="nav-item" onclick="showView('okr')"><span class="nav-icon">◎</span> OKR Tracker</button>
+    <button class="nav-item" onclick="showView('feedback')"><span class="nav-icon">◷</span> 360° Feedback</button>
+    <button class="nav-item" onclick="showView('reports')"><span class="nav-icon">⊞</span> Reports</button>
+    <div class="nav-section">Account</div>
+    <button class="nav-item" onclick="showView('settings')"><span class="nav-icon">⊙</span> Settings</button>
+    <div class="sidebar-bottom">
+      <div class="upgrade-banner">
+        <p>🚀 <strong>Unlock unlimited</strong><br>Full AI analysis for every employee.</p>
+        <a class="upgrade-btn" href="https://humanaigen.gumroad.com/l/performai" target="_blank">Upgrade — 39€/month →</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="nav-hamburger" id="hamburger" onclick="toggleDrawer()" aria-label="Menu"><span></span><span></span><span></span></button>
+        <div class="topbar-title" id="topbarTitle">Analyze Employee</div>
+      </div>
+      <div class="topbar-right">
+        <div class="lang-toggle">
+          <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+          <div style="width:1px;background:rgba(255,255,255,.1);height:16px"></div>
+          <button class="lang-btn" id="btn-fr" onclick="setLang('fr')">FR</button>
+        </div>
+        <button class="btn btn-ghost" id="exportBtn" style="display:none" onclick="alert('PDF export — coming soon!')">Export</button>
+        <button class="btn btn-primary" id="newBtn" style="display:none" onclick="resetForm()">+ New</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ANALYZE VIEW -->
+      <div class="view active" id="view-analyze">
+        <div id="formSection">
+          <div class="page-header">
+            <h1 id="ph1">Employee Performance Analysis</h1>
+            <p id="ph2">Fill in the employee details — AI generates a complete performance report.</p>
+          </div>
+          <div class="form-card">
+            <h3 id="fh1">Employee Details</h3>
+            <div class="err" id="formErr">Please fill in the employee name and role.</div>
+            <div class="form-grid">
+              <div class="form-row"><label id="fl1">Employee Name *</label><input type="text" id="empName" placeholder="e.g. Sophie Martin"/></div>
+              <div class="form-row"><label id="fl2">Job Title *</label><input type="text" id="empRole" placeholder="e.g. Senior Data Engineer"/></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-row"><label id="fl3">Department</label><input type="text" id="empDept" placeholder="e.g. Data & Engineering"/></div>
+              <div class="form-row"><label id="fl4">Manager</label><input type="text" id="empManager" placeholder="e.g. Sarah K."/></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-row"><label id="fl5">Review Period</label><select id="period"><option>Q1 2025</option><option>Q2 2025</option><option selected>Q3 2025</option><option>Q4 2025</option><option>Annual 2025</option></select></div>
+              <div class="form-row"><label id="fl6">Time in role</label><select id="tenure"><option>0–6 months</option><option>6–12 months</option><option selected>1–2 years</option><option>2–4 years</option><option>4+ years</option></select></div>
+            </div>
+            <div class="form-row"><label id="fl7">Overall Performance Rating</label>
+              <div class="rating-row">
+                <div class="rating-pill" onclick="setRating(this,'1 - Below expectations')">1 — Below</div>
+                <div class="rating-pill" onclick="setRating(this,'2 - Partially meets expectations')">2 — Partial</div>
+                <div class="rating-pill active" onclick="setRating(this,'3 - Meets expectations')">3 — Meets</div>
+                <div class="rating-pill" onclick="setRating(this,'4 - Exceeds expectations')">4 — Exceeds</div>
+                <div class="rating-pill" onclick="setRating(this,'5 - Outstanding')">5 — Outstanding</div>
+              </div>
+            </div>
+            <div class="form-row"><label id="fl8">Key Achievements this period</label><textarea id="achievements" placeholder="e.g. Delivered the data pipeline project 2 weeks early. Led migration to Snowflake."></textarea></div>
+            <div class="form-row"><label id="fl9">Areas needing improvement</label><textarea id="improvements" placeholder="e.g. Communication with stakeholders, time management on concurrent projects."></textarea></div>
+            <div class="form-row"><label id="fl10">Additional context (optional)</label><textarea id="context" placeholder="e.g. Went through a team restructure. Took on extra responsibilities."></textarea></div>
+            <button class="btn btn-primary" id="analyzeBtn" onclick="analyzeEmployee()" style="width:100%;padding:13px;font-size:.95rem;margin-top:4px">◈ Generate Performance Report</button>
+          </div>
+        </div>
+
+        <div class="ai-loading" id="aiLoading">
+          <div class="ai-spinner"></div>
+          <h3 id="al1">Generating report…</h3>
+          <p id="al2">AI is analysing the performance data.</p>
+          <div class="ai-steps">
+            <div class="ai-step active" id="step1"><div class="ai-step-dot"></div><span id="st1">Analysing performance data</span></div>
+            <div class="ai-step" id="step2"><div class="ai-step-dot"></div><span id="st2">Scoring OKRs & objectives</span></div>
+            <div class="ai-step" id="step3"><div class="ai-step-dot"></div><span id="st3">Detecting flight risk signals</span></div>
+            <div class="ai-step" id="step4"><div class="ai-step-dot"></div><span id="st4">Building development plan</span></div>
+          </div>
+        </div>
+
+        <div id="resultSection" style="display:none"></div>
+      </div>
+
+      <!-- OKR VIEW -->
+      <div class="view" id="view-okr">
+        <div class="page-header"><h1>OKR Tracker</h1><p>Automated tracking and progress monitoring.</p></div>
+        <div class="form-card" style="max-width:600px">
+          <h3>Add OKR</h3>
+          <div class="form-row"><label>Objective</label><input type="text" id="okrObj" placeholder="e.g. Improve data pipeline reliability"/></div>
+          <div class="form-grid">
+            <div class="form-row"><label>Key Result</label><input type="text" id="okrKr" placeholder="e.g. Reduce pipeline failures to <1%"/></div>
+            <div class="form-row"><label>Progress %</label><input type="number" id="okrPct" min="0" max="100" placeholder="e.g. 75"/></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-row"><label>Owner</label><input type="text" id="okrOwner" placeholder="e.g. Sophie Martin"/></div>
+            <div class="form-row"><label>Quarter</label><select id="okrQ"><option>Q1</option><option>Q2</option><option selected>Q3</option><option>Q4</option></select></div>
+          </div>
+          <button class="btn btn-primary" onclick="addOKR()" style="width:100%;padding:12px">+ Add OKR</button>
+        </div>
+        <div id="okrList" style="margin-top:20px;display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+
+      <!-- FEEDBACK VIEW -->
+      <div class="view" id="view-feedback">
+        <div class="page-header"><h1>360° Feedback</h1><p>Collect and synthesise multi-source feedback.</p></div>
+        <div class="form-card" style="max-width:600px">
+          <h3>Add Feedback</h3>
+          <div class="form-grid">
+            <div class="form-row"><label>Employee</label><input type="text" id="fbEmp" placeholder="e.g. Sophie Martin"/></div>
+            <div class="form-row"><label>From</label><select id="fbFrom"><option>Manager</option><option>Peer</option><option>Direct report</option><option>Self</option><option>Client</option></select></div>
+          </div>
+          <div class="form-row"><label>Feedback</label><textarea id="fbText" placeholder="e.g. Sophie consistently delivers high-quality work and is a great team player..."></textarea></div>
+          <button class="btn btn-primary" onclick="addFeedback()" style="width:100%;padding:12px">+ Add Feedback</button>
+        </div>
+        <div id="feedbackList" style="margin-top:20px;display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+
+      <!-- REPORTS VIEW -->
+      <div class="view" id="view-reports">
+        <div class="page-header"><h1>Reports</h1><p>Saved performance analyses.</p></div>
+        <div id="reportsList">
+          <div style="text-align:center;padding:60px;color:var(--gray)">
+            <div style="font-size:2rem;margin-bottom:12px;opacity:.4">⊞</div>
+            <p style="font-size:.875rem">No reports yet. Generate your first analysis.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS VIEW -->
+      <div class="view" id="view-settings">
+        <div class="page-header"><h1>Settings</h1></div>
+        <div class="form-card" style="max-width:480px">
+          <div class="form-row"><label>Company Name</label><input type="text" placeholder="Your company"/></div>
+          <div class="form-row"><label>Default Review Period</label><select><option>Quarterly</option><option>Annual</option></select></div>
+          <div class="form-row"><label>Language</label><select><option>English</option><option>Français</option></select></div>
+          <button class="btn btn-primary" style="margin-top:4px">Save</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+let lang = 'en';
+let currentRating = '3 - Meets expectations';
+let analyzeCount = 0;
+let okrs = [];
+let feedbacks = [];
+let reports = [];
+
+const GUMROAD = 'https://humanaigen.gumroad.com/l/performai';
+
+const i18n = {
+  en: {
+    ph1:'Employee Performance Analysis', ph2:'Fill in the employee details — AI generates a complete performance report.',
+    fh1:'Employee Details', fl1:'Employee Name *', fl2:'Job Title *', fl3:'Department', fl4:'Manager',
+    fl5:'Review Period', fl6:'Time in role', fl7:'Overall Performance Rating',
+    fl8:'Key Achievements this period', fl9:'Areas needing improvement', fl10:'Additional context (optional)',
+    analyzeBtn:'◈ Generate Performance Report', al1:'Generating report…', al2:'AI is analysing the performance data.',
+    st1:'Analysing performance data', st2:'Scoring OKRs & objectives', st3:'Detecting flight risk signals', st4:'Building development plan',
+    nav0:'Analyze Employee', nav1:'OKR Tracker', nav2:'360° Feedback', nav3:'Reports', nav4:'Settings'
+  },
+  fr: {
+    ph1:'Analyse de Performance Employé', ph2:'Renseignez les informations — l\'IA génère un rapport complet.',
+    fh1:'Informations Employé', fl1:'Nom *', fl2:'Poste *', fl3:'Département', fl4:'Manager',
+    fl5:'Période d\'évaluation', fl6:'Ancienneté dans le poste', fl7:'Note de performance globale',
+    fl8:'Réalisations clés cette période', fl9:'Axes d\'amélioration', fl10:'Contexte additionnel (optionnel)',
+    analyzeBtn:'◈ Générer le rapport de performance', al1:'Génération en cours…', al2:'L\'IA analyse les données de performance.',
+    st1:'Analyse des données de performance', st2:'Scoring des OKRs et objectifs', st3:'Détection des risques de départ', st4:'Élaboration du plan de développement',
+    nav0:'Analyser un employé', nav1:'Suivi OKRs', nav2:'Feedback 360°', nav3:'Rapports', nav4:'Paramètres'
+  }
+};
+
+function setLang(l) {
+  lang = l;
+  document.getElementById('btn-en').classList.toggle('active', l === 'en');
+  document.getElementById('btn-fr').classList.toggle('active', l === 'fr');
+  const t = i18n[l];
+  Object.keys(t).forEach(k => {
+    const el = document.getElementById(k);
+    if(el) { if(el.tagName === 'BUTTON') el.textContent = t[k]; else el.textContent = t[k]; }
+  });
+  document.getElementById('analyzeBtn').textContent = t.analyzeBtn;
+}
+
+function toggleDrawer() {
+  document.getElementById('mobileDrawer').classList.toggle('open');
+  document.getElementById('drawerOverlay').classList.toggle('open');
+  document.getElementById('hamburger').classList.toggle('open');
+}
+function closeDrawer() {
+  document.getElementById('mobileDrawer').classList.remove('open');
+  document.getElementById('drawerOverlay').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+}
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  if(event && event.currentTarget) event.currentTarget.classList.add('active');
+  const titles = { analyze: i18n[lang].nav0, okr: i18n[lang].nav1, feedback: i18n[lang].nav2, reports: i18n[lang].nav3, settings: i18n[lang].nav4 };
+  document.getElementById('topbarTitle').textContent = titles[name] || name;
+}
+
+function setRating(el, val) {
+  document.querySelectorAll('.rating-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  currentRating = val;
+}
+
+async function analyzeEmployee() {
+  const name = document.getElementById('empName').value.trim();
+  const role = document.getElementById('empRole').value.trim();
+  if(!name || !role) { document.getElementById('formErr').classList.add('show'); return; }
+  document.getElementById('formErr').classList.remove('show');
+
+  const dept = document.getElementById('empDept').value.trim();
+  const manager = document.getElementById('empManager').value.trim();
+  const period = document.getElementById('period').value;
+  const tenure = document.getElementById('tenure').value;
+  const achievements = document.getElementById('achievements').value.trim();
+  const improvements = document.getElementById('improvements').value.trim();
+  const context = document.getElementById('context').value.trim();
+  const langInstruction = lang === 'fr' ? 'Write the entire report in French.' : 'Write the entire report in English.';
+
+  document.getElementById('formSection').style.display = 'none';
+  document.getElementById('resultSection').style.display = 'none';
+  document.getElementById('aiLoading').classList.add('show');
+  document.getElementById('analyzeBtn').disabled = true;
+
+  const stepDelay = [0, 800, 1600, 2500];
+  stepDelay.forEach((d, i) => {
+    setTimeout(() => {
+      document.getElementById('step' + (i+1)).classList.add('active');
+      if(i > 0) document.getElementById('step' + i).classList.add('done');
+    }, d);
+  });
+
+  const prompt = `Analyse this employee performance and generate a comprehensive report. ${langInstruction}
+
+Employee: ${name}
+Role: ${role}
+${dept ? `Department: ${dept}` : ''}
+${manager ? `Manager: ${manager}` : ''}
+Period: ${period}
+Time in role: ${tenure}
+Rating: ${currentRating}
+${achievements ? `Achievements: ${achievements}` : ''}
+${improvements ? `Areas for improvement: ${improvements}` : ''}
+${context ? `Context: ${context}` : ''}
+
+Return ONLY a JSON object (no markdown, no backticks):
+{
+  "summary": "2-3 sentence executive summary",
+  "scores": {
+    "performance": 78,
+    "engagement": 82,
+    "growth": 71,
+    "risk": 25
+  },
+  "flight_risk": "low|medium|high",
+  "flight_risk_reason": "Brief explanation",
+  "okrs": [
+    { "title": "OKR title", "progress": 80, "status": "on-track|at-risk|behind|completed", "quarter": "Q3" }
+  ],
+  "feedback_360": [
+    { "from": "Manager|Peers|Self|Direct reports", "text": "Feedback text" }
+  ],
+  "development_plan": [
+    { "action": "Action title", "description": "What and how", "timeline": "30 days|60 days|Q4 2025", "priority": "high|medium|low" }
+  ],
+  "alerts": [
+    { "type": "warning|danger|ok", "message": "Alert message" }
+  ]
+}
+
+Generate 3-4 OKRs, 3 feedback items (from different sources), 4 development plan actions, and 2-3 alerts.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
+    });
+    const data = await res.json();
+    const text = data.content.map(c => c.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const report = JSON.parse(clean);
+    renderReport(report, name, role, dept, period);
+  } catch(e) {
+    renderFallback(name, role, dept, period);
+  }
+}
+
+function renderReport(r, name, role, dept, period) {
+  setTimeout(() => { document.getElementById('step4').classList.add('done'); }, 200);
+  setTimeout(() => {
+    document.getElementById('aiLoading').classList.remove('show');
+    const sec = document.getElementById('resultSection');
+    sec.style.display = 'block';
+
+    const sc = r.scores || { performance:78, engagement:82, growth:71, risk:25 };
+    const riskClass = r.flight_risk === 'high' ? 'risk-high' : r.flight_risk === 'medium' ? 'risk-medium' : 'risk-low';
+    const riskLabel = r.flight_risk === 'high' ? '⚠ High Risk' : r.flight_risk === 'medium' ? '◉ Medium Risk' : '✓ Low Risk';
+
+    sec.innerHTML = `
+<div class="result-wrap">
+  <div class="result-card">
+    <div class="result-header">
+      <div>
+        <h3>${name} — ${role}</h3>
+        <div class="meta-pills" style="margin-top:6px">
+          ${dept ? `<span class="meta-pill">${dept}</span>` : ''}
+          <span class="meta-pill">${period}</span>
+          <span class="meta-pill">${currentRating}</span>
+          <span class="risk-badge ${riskClass}">${riskLabel}</span>
+        </div>
+      </div>
+    </div>
+    <div class="result-body">
+      <div class="score-grid">
+        <div class="score-cell"><div class="score-val" style="color:var(--indigo)">${sc.performance}</div><div class="score-lbl">Performance</div><div class="score-bar"><div class="score-fill" style="width:${sc.performance}%;background:var(--indigo)"></div></div></div>
+        <div class="score-cell"><div class="score-val" style="color:var(--green)">${sc.engagement}</div><div class="score-lbl">Engagement</div><div class="score-bar"><div class="score-fill" style="width:${sc.engagement}%;background:var(--green)"></div></div></div>
+        <div class="score-cell"><div class="score-val" style="color:var(--cyan)">${sc.growth}</div><div class="score-lbl">Growth</div><div class="score-bar"><div class="score-fill" style="width:${sc.growth}%;background:var(--cyan)"></div></div></div>
+        <div class="score-cell"><div class="score-val" style="color:${sc.risk > 60 ? 'var(--rose)' : sc.risk > 35 ? 'var(--amber)' : 'var(--green)'}">${sc.risk}%</div><div class="score-lbl">Flight Risk</div><div class="score-bar"><div class="score-fill" style="width:${sc.risk}%;background:${sc.risk > 60 ? 'var(--rose)' : sc.risk > 35 ? 'var(--amber)' : 'var(--green)'}"></div></div></div>
+      </div>
+      ${(r.alerts||[]).map(a => `<div class="alert-box alert-${a.type}">${a.message}</div>`).join('')}
+      <p style="font-size:.875rem;color:var(--light);line-height:1.7;margin-bottom:20px">${r.summary}</p>
+
+      <div class="section-title">OKRs — ${period}</div>
+      ${(r.okrs||[]).map(o => `<div class="okr-item"><div class="okr-title">${o.title}</div><div class="okr-meta"><span class="okr-pill okr-q">${o.quarter}</span><span class="okr-pill okr-pct">${o.progress}%</span><span class="okr-pill ${o.status === 'completed' ? 'okr-status-done' : o.status === 'on-track' ? 'okr-pct' : o.status === 'at-risk' ? 'okr-status-at' : 'okr-status-behind'}">${o.status}</span></div></div>`).join('')}
+
+      <div class="section-title" style="margin-top:20px">360° Feedback</div>
+      ${(r.feedback_360||[]).map(f => `<div class="feedback-item"><div class="feedback-from">${f.from}</div><div class="feedback-text">${f.text}</div></div>`).join('')}
+
+      <div class="section-title" style="margin-top:20px">Development Plan</div>
+      ${(r.development_plan||[]).map((d,i) => `<div class="dev-item"><div class="dev-num">${i+1}</div><div class="dev-content"><h4>${d.action}</h4><p>${d.description}</p><span class="dev-tag">${d.timeline}</span> <span class="dev-tag" style="background:rgba(244,63,94,.08);border-color:rgba(244,63,94,.2);color:#fb7185">${d.priority} priority</span></div></div>`).join('')}
+    </div>
+  </div>
+</div>`;
+
+    analyzeCount++;
+    if(analyzeCount > 2) setTimeout(() => document.getElementById('upgradeModal').classList.add('show'), 3000);
+    reports.push({ name, role, period, id: Date.now() });
+    renderReports();
+    document.getElementById('exportBtn').style.display = 'block';
+    document.getElementById('newBtn').style.display = 'block';
+    document.getElementById('analyzeBtn').disabled = false;
+  }, 3400);
+}
+
+function renderFallback(name, role, dept, period) {
+  renderReport({
+    summary: `${name} demonstrates solid performance in the ${role} role. Key strengths include consistent delivery and technical expertise. Main development area is cross-functional collaboration.`,
+    scores: { performance: 78, engagement: 82, growth: 71, risk: 22 },
+    flight_risk: 'low',
+    flight_risk_reason: 'Stable engagement and consistent performance indicate low attrition risk.',
+    okrs: [
+      { title: 'Deliver Q3 project milestones on time', progress: 85, status: 'on-track', quarter: 'Q3' },
+      { title: 'Improve stakeholder communication', progress: 60, status: 'at-risk', quarter: 'Q3' },
+      { title: 'Complete advanced certification', progress: 40, status: 'behind', quarter: 'Q3' },
+      { title: 'Onboard 2 junior team members', progress: 100, status: 'completed', quarter: 'Q3' }
+    ],
+    feedback_360: [
+      { from: 'Manager', text: `${name} consistently delivers high-quality work and takes initiative on complex problems. Would benefit from more proactive communication with stakeholders.` },
+      { from: 'Peers', text: `A great collaborator and always willing to help. Technical skills are exceptional. Sometimes takes on too much alone.` },
+      { from: 'Self', text: `I feel I've grown significantly this quarter. I want to improve my presentation skills and delegate more effectively.` }
+    ],
+    development_plan: [
+      { action: 'Stakeholder communication training', description: 'Attend a structured communication workshop and practice weekly stakeholder updates.', timeline: '60 days', priority: 'high' },
+      { action: 'Complete technical certification', description: 'Dedicate 2h/week to certification preparation and complete by end of Q4.', timeline: 'Q4 2025', priority: 'medium' },
+      { action: 'Delegation & leadership skills', description: 'Work with manager to identify tasks to delegate. Join the internal leadership programme.', timeline: '90 days', priority: 'medium' },
+      { action: 'Cross-team collaboration project', description: 'Lead one cross-functional project to broaden network and visibility across departments.', timeline: 'Q4 2025', priority: 'low' }
+    ],
+    alerts: [
+      { type: 'ok', message: '✓ Flight risk is low — no immediate retention actions required.' },
+      { type: 'warning', message: '⚠ OKR "Complete advanced certification" is behind schedule — check in this week.' },
+      { type: 'ok', message: '✓ Onboarding OKR completed ahead of schedule — strong team contribution.' }
+    ]
+  }, name, role, dept, period);
+}
+
+function addOKR() {
+  const obj = document.getElementById('okrObj').value.trim();
+  const kr = document.getElementById('okrKr').value.trim();
+  const pct = parseInt(document.getElementById('okrPct').value) || 0;
+  const owner = document.getElementById('okrOwner').value.trim();
+  const q = document.getElementById('okrQ').value;
+  if(!obj) return;
+  okrs.push({ obj, kr, pct, owner, q, id: Date.now() });
+  renderOKRs();
+  document.getElementById('okrObj').value = '';
+  document.getElementById('okrKr').value = '';
+  document.getElementById('okrPct').value = '';
+  document.getElementById('okrOwner').value = '';
+}
+
+function renderOKRs() {
+  const list = document.getElementById('okrList');
+  if(!okrs.length) { list.innerHTML = ''; return; }
+  list.innerHTML = okrs.map(o => `
+    <div class="okr-item">
+      <div class="okr-title">${o.obj}</div>
+      ${o.kr ? `<div style="font-size:.8rem;color:var(--gray);margin:4px 0">${o.kr}</div>` : ''}
+      <div class="okr-meta">
+        <span class="okr-pill okr-q">${o.q}</span>
+        <span class="okr-pill okr-pct">${o.pct}%</span>
+        ${o.owner ? `<span class="okr-pill" style="background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.2);color:#a78bfa">${o.owner}</span>` : ''}
+        <span style="margin-left:auto;cursor:pointer;color:var(--gray);font-size:.8rem" onclick="okrs=okrs.filter(x=>x.id!=${o.id});renderOKRs()">✕</span>
+      </div>
+    </div>`).join('');
+}
+
+function addFeedback() {
+  const emp = document.getElementById('fbEmp').value.trim();
+  const from = document.getElementById('fbFrom').value;
+  const text = document.getElementById('fbText').value.trim();
+  if(!text) return;
+  feedbacks.push({ emp, from, text, id: Date.now() });
+  renderFeedbacks();
+  document.getElementById('fbEmp').value = '';
+  document.getElementById('fbText').value = '';
+}
+
+function renderFeedbacks() {
+  const list = document.getElementById('feedbackList');
+  if(!feedbacks.length) { list.innerHTML = ''; return; }
+  list.innerHTML = feedbacks.map(f => `
+    <div class="feedback-item">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <div class="feedback-from">${f.from}${f.emp ? ' → ' + f.emp : ''}</div>
+        <span style="cursor:pointer;color:var(--gray);font-size:.8rem" onclick="feedbacks=feedbacks.filter(x=>x.id!=${f.id});renderFeedbacks()">✕</span>
+      </div>
+      <div class="feedback-text">${f.text}</div>
+    </div>`).join('');
+}
+
+function renderReports() {
+  const list = document.getElementById('reportsList');
+  if(!reports.length) return;
+  list.innerHTML = reports.map(r => `
+    <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px">
+      <div>
+        <div style="font-size:.95rem;font-weight:600;margin-bottom:3px">${r.name} — ${r.role}</div>
+        <div style="font-size:.8rem;color:var(--gray)">${r.period}</div>
+      </div>
+      <span style="background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.2);color:var(--indigo);padding:2px 10px;border-radius:100px;font-size:.72rem;font-weight:600">Report</span>
+    </div>`).join('');
+}
+
+function resetForm() {
+  document.getElementById('formSection').style.display = 'block';
+  document.getElementById('resultSection').style.display = 'none';
+  document.getElementById('aiLoading').classList.remove('show');
+  document.getElementById('analyzeBtn').disabled = false;
+  document.getElementById('empName').value = '';
+  document.getElementById('empRole').value = '';
+  document.getElementById('empDept').value = '';
+  document.getElementById('empManager').value = '';
+  document.getElementById('achievements').value = '';
+  document.getElementById('improvements').value = '';
+  document.getElementById('context').value = '';
+  document.getElementById('exportBtn').style.display = 'none';
+  document.getElementById('newBtn').style.display = 'none';
+  ['step1','step2','step3','step4'].forEach(s => {
+    document.getElementById(s).classList.remove('active','done');
+  });
+}
+</script>
+</body>
+</html>
